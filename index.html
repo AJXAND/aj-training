@@ -3654,7 +3654,7 @@ function renderStartSheet(){
   const row=(attrs, title, sub, right)=>`<button class="li btnli ssrow" ${attrs}><span class="stack" style="gap:2px"><b>${title}</b><span class="small muted num">${sub}</span></span>${right||'<span class="muted">›</span>'}</button>`;
   setHTML(el, `<div class="in"><div class="grab"></div><h2>Start a workout</h2>
     ${gymList().length>1?`<label class="lab">Where are you training?${dd("ssGym",gymOpts(),gym,"Gym",true)}</label>`:""}
-    ${days.length?`<h3>From your plan</h3><div class="list">${days.map(d=>{ const l=listFor(d,gym); return row(`data-st="day" data-k="${d.k}"`, esc(d.label)+(d.k===t.k?' <span class="tag">Today</span>':""), `${l.length} exercises · ${l.reduce((a,x)=>a+x[1],0)} sets · ~${estMins(l)} min`, doneK.has(d.k)?'<span class="tag up">Done this week</span>':""); }).join("")}</div>`:""}
+    ${days.length?`<h3>From your plan</h3><div class="list">${days.map(d=>{ const l=listFor(d,gym); return row(`data-st="day" data-k="${d.k}"`, esc(d.label)+(d.k===t.k?' <span class="tag">Today</span>':""), `${l.length} exercises · ${l.reduce((a,x)=>a+x[1],0)} sets · ~${sessionMins(d,gym)} min`, doneK.has(d.k)?'<span class="tag up">Done this week</span>':""); }).join("")}</div>`:""}
     ${ws.length?`<h3>My workouts</h3><div class="list">${ws.map(w=>row(`data-st="w" data-id="${w.id}"`, esc(w.name), `${w.list.length} exercises · ${w.coached?"coached":"as written"}`)).join("")}</div>`:""}
     <h3>Something else</h3><div class="list">
       ${row('data-st="blank"', "Blank workout", "Add exercises as you go")}
