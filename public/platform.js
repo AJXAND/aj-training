@@ -8,7 +8,7 @@ const CFG = window.AJ_CONFIG || {};
 const HAS_BACKEND = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
 const sb = HAS_BACKEND ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false}}) : null;
 let user = null, accessToken = null;
-const status = {sync:"local", lastSync:null, pending:0, error:null};
+const status = {sync:"local", lastSync:null, pending:0, error:null, dirtySince:null};
 
 /* ---------- IndexedDB ---------- */
 const idbP = new Promise((res, rej) => {
@@ -43,7 +43,7 @@ function notify(cols){ listeners.forEach(l => { if (l.col ? cols.has(l.col) : co
 async function write(path, data, deleted){
   const {col, id} = split(path), prev = mem.get(path);
   const d = {path, col, id, data:deleted ? null : clone(data), deleted:!!deleted, dirty:true, v:((prev && prev.v) || 0) + 1};
-  mem.set(path, d); await idb.put("docs", d); notify(new Set([col])); scheduleSync();
+  mem.set(path, d); if (!status.dirtySince) status.dirtySince = Date.now(); await idb.put("docs", d); notify(new Set([col])); scheduleSync();
 }
 function query(col, order, limit){
   return {
@@ -119,7 +119,7 @@ async function sync(){
     status.sync = failed.length ? "error" : "synced"; status.lastSync = Date.now(); status.error = failed.length ? "Couldn't upload " + failed.length + ": " + failed.slice(0, 3).join("; ") : null;
     if (changed.size) notify(changed);
   }catch(e){ console.warn("sync", e); status.sync = "error"; status.error = String(e.message || e); }
-  syncing = false; status.pending = [...mem.values()].filter(d => d.dirty).length;
+  syncing = false; status.pending = [...mem.values()].filter(d => d.dirty).length; if (!status.pending) status.dirtySince = null; else if (!status.dirtySince) status.dirtySince = Date.now();
   if (status.pending && status.sync === "error" && Date.now() - lastWarn > 5 * 60 * 1000){ lastWarn = Date.now(); try{ (window.toast || console.warn)(status.pending + " change" + (status.pending === 1 ? "" : "s") + " not synced yet. Settings > Sync now to retry."); }catch(e){} }
   if (resync){ resync = false; scheduleSync(500); }
 }

@@ -55,6 +55,16 @@ You are taking over development of **AJ Training**, an all-in-one fitness, food 
   - Admin demo mode: localStorage `ajmode=demo` prefixes paths with `demo~/`. **AJ is currently in demo mode**, testing as a new user. His real account data is under the unprefixed paths.
 - **docs/EVIDENCE_NOTES.md**: all the research decisions with DOIs. **FEEDBACK.md**: history of AJ's feedback and phase progress.
 
+## Added Dec 2026 (v94)
+- **Start anything** (`openStart`, `renderStartSheet`): one sheet from the + button, Today card and Train page. Any plan day at any gym, My workouts, a blank workout, type it in, or log a past one.
+- **Gym for the day** (`gymToday`, `setGymToday`, stored as `profile.gymDay`): picking a gym anywhere sticks for the rest of that day. `listFor(day, gym)` borrows the closest version when a day has none for that gym (full gym first).
+- **Type a workout** (`parseWorkoutText`, `tySets`, `tyMatch`, `renderTyper`): lines like "Incline smith 100x8,5 80x9" or "Leg curl 20x10,8,7 drop 10x4". Names match the library plus the plan's custom exercises, weighted by equipment and movement words and by what the user actually does. Every match can be changed before saving. Live mode adds to the session; new mode builds a past/today session to review and save.
+- **Live editing**: the ••• button on the open exercise moves it up or down, removes a set, or removes the exercise (with undo).
+- **Shared pots**: Describe has "Cooked a pot to share?"; saved meals have a "Whole pot I share" switch. The whole pot is stored once (`meal.pot`), each log picks a share (fraction or by cooked weight).
+- **Sync chip** (`syncChip`): shows when changes haven't reached the server after 45 s, the last upload failed, or the phone is offline. Tap to retry.
+- `exDef` now falls back to the exercise library (`libDef`), so library exercises outside the plan show real names.
+- Tests: `tests/e2e/p6.py` covers all of the above, including 23 real typed lines.
+
 ## Testing
 - **Speed rule (AJ, 20 Oct):** before each push, run only the checks for the screen you touched (screenshots + its own test). Run the full suite once per finished section. Note pre-existing failures in one line and fix them at the end of the section; never stop mid-task to chase them.
 - Playwright (Python) scripts are in tests/e2e (see its README).
