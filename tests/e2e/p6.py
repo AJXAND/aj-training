@@ -142,4 +142,4 @@ async def m():
         print("chip gone", await pg.evaluate("!document.querySelector('#syncChip')"))
         print("parser misses:", bad)
         print("errors:", errs); await b.close()
-asyncio.run(m())
+if __name__=="__main__": asyncio.run(m())
